@@ -1180,7 +1180,7 @@ The following screenshots document the practical activities and results.
 
 # 35. FINDINGS AND OBSERVATIONS
 
-The following findings were recorded during Parts A–F:
+The following findings were recorded during Parts A–G:
 
 1. The original carrier image was successfully downloaded and identified as a 24-bit BMP image.
 2. A working copy was created, and its SHA-256 hash matched the original image.

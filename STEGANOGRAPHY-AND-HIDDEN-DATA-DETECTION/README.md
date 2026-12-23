@@ -770,9 +770,366 @@ This demonstrated how a password-recovery utility can be used to test candidate 
 
 ---
 
-# 23. SUMMARY OF IMPORTANT SHA-256 RESULTS
+# PART G: INDEPENDENT STEGANOGRAPHY EXERCISE
 
-The following table summarises the important hash values obtained during Parts A–F.
+## 23. Introduction to the Independent Exercise
+
+The independent exercise was completed to demonstrate my understanding of steganography without relying only on the guided secret file and password.
+
+For this exercise, I created my own secret evidence note, selected my own password, embedded the note into the BMP carrier image, extracted it and created a custom password wordlist to test password recovery using StegSeek.
+
+The original working BMP image was used as the carrier.
+
+---
+
+## 24. Creating the Independent Secret Note
+
+A new text file was created:
+
+```text
+evidence/secret_files/mariam_blessing_ajao_hidden_note.txt
+```
+
+The file contained:
+
+```text
+ICDFA INDEPENDENT STEGANOGRAPHY PRACTICAL
+
+Student Name: MARIAM BLESSING AJAO
+
+What is Steganography?
+
+Steganography is the process of hiding secret information
+inside another digital file, such as an image, audio file
+or video, without making the hidden information obvious.
+
+Importance in Digital Forensics:
+
+Steganography is important in digital forensics because
+individuals may use it to conceal information within
+ordinary-looking digital files.
+
+A forensic investigator may need to examine digital
+images and other media to identify and recover hidden data.
+
+This file was created independently for the ICDFA
+Module 8 Steganography practical.
+```
+
+The file contents were checked using:
+
+```bash
+cat evidence/secret_files/mariam_blessing_ajao_hidden_note.txt
+```
+
+**Result:** The independent secret note was successfully created with a size of 650 bytes.
+
+---
+
+## 25. Calculating the Independent Secret Note SHA-256 Hash
+
+The SHA-256 hash was calculated using:
+
+```bash
+sha256sum evidence/secret_files/mariam_blessing_ajao_hidden_note.txt
+```
+
+**SHA-256 result:**
+
+```text
+6fb7bb5ddb61776dbd5b543ce045d95d99328af4293a1cfdf0b57d8311d75c4a
+```
+
+### Interpretation
+
+The SHA-256 hash provided a digital fingerprint for the independent secret note. It was used as the reference value for verifying the recovered files.
+
+---
+
+## 26. Embedding the Independent Note Using Steghide
+
+For the independent exercise, I selected the password:
+
+```text
+Mariam6202
+```
+
+The independent note was embedded into the working BMP carrier image.
+
+Command:
+
+```bash
+steghide embed -ef evidence/secret_files/mariam_blessing_ajao_hidden_note.txt -cf evidence/working/tower_working.bmp -sf evidence/working/mariam_independent_stego.bmp -p Mariam6202
+```
+
+**Result:** Steghide successfully embedded the independent note and created the output image:
+
+```text
+evidence/working/mariam_independent_stego.bmp
+```
+
+### Calculating the Independent Stego Image Hash
+
+Command:
+
+```bash
+sha256sum evidence/working/mariam_independent_stego.bmp
+```
+
+**SHA-256 result:**
+
+```text
+bc54cea420611dc962e5c107cb83011d6278b49ca8578cab2fca4d97f8619939
+```
+
+The hash was saved using:
+
+```bash
+sha256sum evidence/working/mariam_independent_stego.bmp > hashes/independent_stego_sha256.txt
+```
+
+### Interpretation
+
+The successful embedding demonstrated that I could independently create a secret file and conceal it inside a BMP image using a password of my choice.
+
+---
+
+## 27. Extracting the Independent Hidden Note
+
+The independent stego image was examined by extracting the hidden note with Steghide.
+
+The recovered file was saved inside:
+
+```text
+evidence/recovered/independent/recovered_hidden_note.txt
+```
+
+Command:
+
+```bash
+steghide extract -sf evidence/working/mariam_independent_stego.bmp -xf evidence/recovered/independent/recovered_hidden_note.txt -p Mariam6202
+```
+
+**Result:**
+
+```text
+wrote extracted data to "evidence/recovered/independent/recovered_hidden_note.txt".
+```
+
+The extraction was successful.
+
+The recovered file was checked using:
+
+```bash
+ls -lh evidence/recovered/independent/
+```
+
+The recovered file had a size of 650 bytes.
+
+Its contents were examined using:
+
+```bash
+cat evidence/recovered/independent/recovered_hidden_note.txt
+```
+
+The output showed the same independent evidence note that had originally been embedded.
+
+---
+
+## 28. Verifying the Independent Extraction Using SHA-256
+
+The original independent note and Steghide-recovered note were compared:
+
+```bash
+sha256sum evidence/secret_files/mariam_blessing_ajao_hidden_note.txt evidence/recovered/independent/recovered_hidden_note.txt
+```
+
+Both files produced the same SHA-256 hash:
+
+```text
+6fb7bb5ddb61776dbd5b543ce045d95d99328af4293a1cfdf0b57d8311d75c4a
+```
+
+The files were also compared using:
+
+```bash
+diff evidence/secret_files/mariam_blessing_ajao_hidden_note.txt evidence/recovered/independent/recovered_hidden_note.txt
+```
+
+**Result:** The command produced no output.
+
+### Interpretation
+
+The matching SHA-256 hashes and absence of differences confirmed that the independent note was extracted correctly and that the recovered file was identical to the original.
+
+---
+
+## 29. Creating a Custom Independent Wordlist
+
+A custom password wordlist was created for the independent StegSeek test.
+
+The wordlist was saved as:
+
+```text
+evidence/wordlists/mariam_custom_wordlist.txt
+```
+
+It contained five password candidates:
+
+```text
+Password385
+Ajao9909
+Mariam1080
+Mariam6202
+digital2312
+```
+
+The contents were checked using:
+
+```bash
+cat evidence/wordlists/mariam_custom_wordlist.txt
+```
+
+### Calculating the Custom Wordlist Hash
+
+Command:
+
+```bash
+sha256sum evidence/wordlists/mariam_custom_wordlist.txt
+```
+
+**SHA-256 result:**
+
+```text
+104cd0c929456825274d0e6dfbf9f9bd508fe49f3524c58a8a42aea740ba0910
+```
+
+The hash was saved:
+
+```bash
+sha256sum evidence/wordlists/mariam_custom_wordlist.txt > hashes/independent_wordlist_sha256.txt
+```
+
+### Interpretation
+
+The custom wordlist contained five candidate passwords, including the password used during the independent embedding exercise.
+
+It was created to test whether StegSeek could identify the correct password from the supplied candidates.
+
+---
+
+## 30. Testing the Independent Wordlist Using StegSeek
+
+StegSeek was used to test the custom wordlist against the independent stego image.
+
+Command:
+
+```bash
+stegseek evidence/working/mariam_independent_stego.bmp evidence/wordlists/mariam_custom_wordlist.txt
+```
+
+### Result
+
+StegSeek successfully identified the correct password.
+
+The output showed:
+
+```text
+StegSeek 0.6
+
+[i] Found passphrase: "Mariam6202"
+[i] Original filename: "mariam_blessing_ajao_hidden_note.txt".
+[i] Extracting to "mariam_independent_stego.bmp.out".
+```
+
+The result confirmed that StegSeek identified the password used during the independent embedding exercise.
+
+---
+
+## 31. Moving and Verifying the StegSeek-Recovered Independent Note
+
+StegSeek automatically extracted the file into the current working directory.
+
+The recovered file was moved into the independent recovery folder:
+
+```bash
+mv mariam_independent_stego.bmp.out evidence/recovered/independent/stegseek_recovered_hidden_note.txt
+```
+
+The recovered files were listed:
+
+```bash
+ls -lh evidence/recovered/independent/
+```
+
+The directory contained:
+
+```text
+recovered_hidden_note.txt
+stegseek_recovered_hidden_note.txt
+```
+
+Both files had a size of 650 bytes.
+
+### SHA-256 Comparison
+
+The original independent note and StegSeek-recovered file were compared:
+
+```bash
+sha256sum evidence/secret_files/mariam_blessing_ajao_hidden_note.txt evidence/recovered/independent/stegseek_recovered_hidden_note.txt
+```
+
+Both files produced the same SHA-256 hash:
+
+```text
+6fb7bb5ddb61776dbd5b543ce045d95d99328af4293a1cfdf0b57d8311d75c4a
+```
+
+### File Comparison
+
+The files were also compared:
+
+```bash
+diff evidence/secret_files/mariam_blessing_ajao_hidden_note.txt evidence/recovered/independent/stegseek_recovered_hidden_note.txt
+```
+
+**Result:** The command produced no output.
+
+The verification record was saved using:
+
+```bash
+sha256sum evidence/secret_files/mariam_blessing_ajao_hidden_note.txt evidence/recovered/independent/stegseek_recovered_hidden_note.txt > hashes/independent_stegseek_verification.txt
+```
+
+### Interpretation
+
+StegSeek successfully identified the independent password `Mariam6202` from the five-password custom wordlist.
+
+The recovered file was identical to the original independent note because both files produced the same SHA-256 hash and the `diff` command returned no differences.
+
+This confirmed successful independent password recovery and file verification.
+
+---
+
+# 32. INDEPENDENT EXERCISE FINDINGS
+
+The following findings were recorded during Part G:
+
+1. An independent secret note of 650 bytes was successfully created.
+2. The note was embedded into a BMP image using Steghide.
+3. The selected password was `Mariam6202`.
+4. The independent stego image was successfully created.
+5. The independent note was successfully extracted using Steghide.
+6. The original and Steghide-recovered independent notes produced identical SHA-256 hashes.
+7. A custom wordlist containing five password candidates was created.
+8. StegSeek successfully identified the independent password `Mariam6202`.
+9. The independent note recovered by StegSeek was identical to the original note, as confirmed by matching SHA-256 hashes and a successful `diff` comparison.
+
+---
+
+# 33. SUMMARY OF IMPORTANT SHA-256 RESULTS
+
+The following table summarises the important hash values obtained during Parts A–G.
 
 | Evidence File | SHA-256 Hash |
 |---|---|
@@ -782,10 +1139,15 @@ The following table summarises the important hash values obtained during Parts A
 | Guided wordlist | `779d5d6e3c091ea0b3620bfa7d3cba71c98cb0fdd2c61988a67e539837ce5e61` |
 | Steghide-recovered secret file | `bb25e2b5688f21d8f0838538d2596927b109fe21c5a174b043193187abd0fb8c` |
 | StegSeek-recovered secret file | `bb25e2b5688f21d8f0838538d2596927b109fe21c5a174b043193187abd0fb8c` |
+| Independent secret note | `6fb7bb5ddb61776dbd5b543ce045d95d99328af4293a1cfdf0b57d8311d75c4a` |
+| Independent stego image | `bc54cea420611dc962e5c107cb83011d6278b49ca8578cab2fca4d97f8619939` |
+| Independent custom wordlist | `104cd0c929456825274d0e6dfbf9f9bd508fe49f3524c58a8a42aea740ba0910` |
+| Independent Steghide-recovered note | `6fb7bb5ddb61776dbd5b543ce045d95d99328af4293a1cfdf0b57d8311d75c4a` |
+| Independent StegSeek-recovered note | `6fb7bb5ddb61776dbd5b543ce045d95d99328af4293a1cfdf0b57d8311d75c4a` |
 
 ---
 
-# 24. SCREENSHOT EVIDENCE
+# 34. SCREENSHOT EVIDENCE
 
 The following screenshots document the practical activities and results.
 
@@ -807,10 +1169,16 @@ The following screenshots document the practical activities and results.
 | `15_Guided_Wordlist.png` | Contents of the guided password wordlist |
 | `16_Guided_StegSeek_Result.png` | Successful password recovery using StegSeek |
 | `17_StegSeek_Recovery_Hash_Verification.png` | SHA-256 verification of the StegSeek-recovered file |
+| `18_Independent_Steganography_Embedding.png` | Creation and embedding of the independent secret note |
+| `19_Independent_Steganography_Extraction.png` | Successful extraction of the independent note using Steghide |
+| `20_Independent_Extraction_Hash_Verification.png` | SHA-256 verification of the independent Steghide extraction |
+| `21_Independent_StegSeek_Password_Recovery.png` | StegSeek identification of the independent password |
+| `22_Independent_StegSeek_Hash_Verification.png` | Verification of the independent StegSeek-recovered note |
+
 
 ---
 
-# 25. FINDINGS AND OBSERVATIONS
+# 35. FINDINGS AND OBSERVATIONS
 
 The following findings were recorded during Parts A–F:
 
@@ -826,12 +1194,21 @@ The following findings were recorded during Parts A–F:
 10. The first 20 lines examined using `strings` did not directly reveal the secret message.
 11. StegSeek successfully recovered the password `1234` using the controlled wordlist.
 12. The file recovered by StegSeek was verified against the original secret file and produced an identical SHA-256 hash.
+13. An independent secret note of 650 bytes was successfully created.
+14. The note was embedded into a BMP image using Steghide.
+15. The selected password was `Mariam6202`.
+16. The independent stego image was successfully created.
+17. The independent note was successfully extracted using Steghide.
+18. The original and Steghide-recovered independent notes produced identical SHA-256 hashes.
+19. A custom wordlist containing five password candidates was created.
+20. StegSeek successfully identified the independent password `Mariam6202`.
+21. The independent note recovered by StegSeek was identical to the original note, as confirmed by matching SHA-256 hashes and a successful `diff` comparison.
 
 ---
 
-# 26. CONCLUSION
+# 36. CONCLUSION
 
-Parts A–F of Steganography and Hidden Data Analysis practical were successfully completed using Kali Linux.
+Parts A–G of Steganography and Hidden Data Analysis practical were successfully completed using Kali Linux.
 
 The exercise demonstrated how Steghide can be used to conceal information inside a BMP image and how the hidden information can subsequently be extracted using the correct password.
 
@@ -845,7 +1222,7 @@ Overall, the exercise improved my understanding of steganography, hidden-data re
 
 ---
 
-## 27. REFERENCES
+## 37. REFERENCES
 
 1. Instructor-provided steganography laboratory image: Frank W. Xu, Digital Forensics Lab, GitHub repository.
 2. Steghide documentation and command-line utility.
@@ -859,3 +1236,4 @@ Overall, the exercise improved my understanding of steganography, hidden-data re
 **Student:** MARIAM BLESSING AJAO  
 **Registration Number:** C11/26/FCDF/17166  
 **Practical:** Steganography and Hidden Data Analysis
+**Completed Sections:** Parts A, B, C, D, E, F and G
